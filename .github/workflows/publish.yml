@@ -1,0 +1,32 @@
+name: Publish release image to GHCR
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+    steps:
+      - name: Load release image
+        run: |
+          set -euo pipefail
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "nix-slim-${RELEASE_TAG}-linux-amd64.tar.gz"
+          docker load -i "nix-slim-${RELEASE_TAG}-linux-amd64.tar.gz"
+          docker run --rm "nix-slim:$RELEASE_TAG" nix --version
+      - name: Push to GHCR
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$RELEASE_TAG"
+          docker tag "nix-slim:$RELEASE_TAG" "$image"
+          docker push "$image"
