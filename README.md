@@ -10,7 +10,14 @@ The Linux amd64 image uses Nix 2.36.0. Docker reported about 196 MB locally
 and 47 MB of compressed content. It uses Nix in single-user root mode with
 the Nix build sandbox disabled.
 
-Download the prebuilt image from [GitHub Releases](https://github.com/qichendev/nix-slim/releases/tag/2.36.0):
+Pull from GitHub Container Registry:
+
+```sh
+docker pull ghcr.io/qichendev/nix-slim:2.36.0
+docker run --rm -it ghcr.io/qichendev/nix-slim:2.36.0
+```
+
+You can also download the prebuilt image from [GitHub Releases](https://github.com/qichendev/nix-slim/releases/tag/2.36.0):
 
 ```sh
 curl -fLO https://github.com/qichendev/nix-slim/releases/download/2.36.0/nix-slim-2.36.0-linux-amd64.tar.gz
